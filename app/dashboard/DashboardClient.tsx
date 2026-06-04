@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { PageShell } from "@/components/PageShell";
 import { CAREER_DNA_STORAGE_KEY, type GeneratedCareerDNA } from "@/lib/career-dna";
 import { calculateDashboardProofPathScore, type ReadinessLevel } from "@/lib/scoring";
+import { buildMomentumPlan, type MomentumMission, type MomentumPlan } from "@/lib/wow-engagement";
 
 type FrictionLevel = "Low" | "Medium" | "High";
 
@@ -81,6 +82,14 @@ export function DashboardClient() {
   const biggestBlocker = getBiggestBlocker(profile);
   const lastScannedJDScore = getLastScannedJDScore(profile);
   const companyTrustSignal = getCompanyTrustSignal(scoreResult.readinessLevel);
+  const momentumPlan = buildMomentumPlan({
+    claimedSkillsCount,
+    provenSkillsCount,
+    hasRecentEvidence,
+    workstyleMatchesTargetRole,
+    biggestFriction: profile.mainFriction,
+    score: scoreResult.score,
+  });
 
   if (!loaded) {
     return (
@@ -186,6 +195,8 @@ export function DashboardClient() {
         <DashboardCard label="Company Trust Signal" value={companyTrustSignal.label} detail={companyTrustSignal.detail} icon="🏢" />
       </section>
 
+      <MomentumMissionPanel plan={momentumPlan} currentScore={scoreResult.score} />
+
       {/* Friction Map + Proof Snapshot */}
       <section className="animate-fade-in grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
         <div className="rounded-2xl border border-ink/10 bg-white p-6 shadow-soft">
@@ -256,6 +267,80 @@ export function DashboardClient() {
       </section>
     </PageShell>
   );
+}
+
+function MomentumMissionPanel({ plan, currentScore }: { plan: MomentumPlan; currentScore: number }) {
+  return (
+    <section className="animate-fade-in rounded-2xl border border-ink/10 bg-ink p-6 text-white shadow-soft md:p-8">
+      <div className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
+        <div>
+          <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-citrine">
+            <span>⚡</span> Momentum Missions
+          </p>
+          <h2 className="mt-3 text-3xl font-bold tracking-tight">Turn the next small action into visible readiness.</h2>
+          <p className="mt-4 text-sm leading-6 text-white/62">{plan.headline}</p>
+
+          <div className="mt-6 rounded-xl bg-white/8 p-4">
+            <div className="flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/42">Current score</p>
+                <p className="mt-1 text-3xl font-bold">{currentScore}</p>
+              </div>
+              <div className="text-right">
+                <p className="text-xs font-bold uppercase tracking-[0.14em] text-white/42">After missions</p>
+                <p className="mt-1 text-3xl font-bold text-citrine">{plan.momentumScore}</p>
+              </div>
+            </div>
+            <div className="mt-4 h-2 rounded-full bg-white/12">
+              <div className="h-2 rounded-full bg-citrine" style={{ width: `${plan.momentumScore}%` }} />
+            </div>
+            <p className="mt-3 text-xs font-semibold text-white/48">
+              Estimated lift: +{plan.totalPotentialLift}. Rule-based preview, not a guarantee.
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-3 md:grid-cols-3">
+          {plan.missions.map((mission) => (
+            <MissionCard key={mission.id} mission={mission} />
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-5 rounded-xl border border-white/10 bg-white/7 px-4 py-3 text-xs font-semibold leading-5 text-white/55">
+        Designed for healthy engagement: no fake scarcity, hidden streak penalties, or official verification claims.
+      </div>
+    </section>
+  );
+}
+
+function MissionCard({ mission }: { mission: MomentumMission }) {
+  return (
+    <Link href={mission.href} className="group flex min-h-[220px] flex-col justify-between rounded-xl border border-white/12 bg-white/8 p-5 transition hover:border-citrine/60 hover:bg-white/12">
+      <div>
+        <div className="flex items-start justify-between gap-3">
+          <span className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ${missionSignalStyle(mission.signal)}`}>
+            {mission.signal}
+          </span>
+          <span className="rounded-lg bg-citrine px-2.5 py-1.5 text-xs font-bold text-ink">
+            +{mission.estimatedScoreLift}
+          </span>
+        </div>
+        <h3 className="mt-4 text-xl font-bold tracking-tight text-white transition group-hover:text-citrine">{mission.title}</h3>
+        <p className="mt-3 text-sm leading-6 text-white/60">{mission.description}</p>
+      </div>
+      <p className="mt-5 text-sm font-bold text-citrine">
+        {mission.cta} →
+      </p>
+    </Link>
+  );
+}
+
+function missionSignalStyle(signal: MomentumMission["signal"]) {
+  if (signal === "Proof") return "bg-fern text-white";
+  if (signal === "Trust") return "bg-[#eef8ef] text-fern";
+  if (signal === "Confidence") return "bg-citrine text-ink";
+  return "bg-white text-ink/65";
 }
 
 function ScoreDial({ score }: { score: number }) {

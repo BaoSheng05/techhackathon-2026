@@ -47,7 +47,7 @@ The MVP uses rule-based scoring, mock data, and simulated verification signals s
 
 - **Course-to-Career Compiler**: Maps mock courses and assignments to career proof.
 - **Assignment Proof Extractor**: Extracts demo skills, proof type, suitable roles, and missing proof from assignment text.
-- **University-Verified Proof Badge**: Shows how verified academic evidence could become a career proof badge.
+- **Mock University Proof Badge**: Shows how simulated academic evidence could become a career proof badge.
 - **Cohort Weakness Radar**: Displays mock employability proof gaps across a cohort.
 - **Micro-Proof Sprint**: Shows a 7-day sprint model for turning coursework into Proof Passport evidence.
 
@@ -110,6 +110,14 @@ Open:
 ```txt
 http://localhost:3000
 ```
+
+For hackathon judging, run the guarded demo server instead:
+
+```bash
+npm run demo:dev
+```
+
+It starts ProofPath on `http://127.0.0.1:3001`, probes `/api/health`, and automatically restarts the local Next.js demo server if the health check fails repeatedly. The app also includes a floating **Demo Rescue** button that performs a health check, refreshes server-rendered data, and reloads the current page.
 
 Run lint:
 

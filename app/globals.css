@@ -84,6 +84,28 @@ a {
   to { background-position: 200% 0; }
 }
 
+@keyframes theaterRingPop {
+  from {
+    stroke-dashoffset: 40;
+    filter: drop-shadow(0 0 0 rgba(212, 167, 44, 0));
+  }
+  to {
+    stroke-dashoffset: 0;
+    filter: drop-shadow(0 0 10px rgba(212, 167, 44, 0.45));
+  }
+}
+
+@keyframes judgeStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .animate-fade-in {
   animation: fadeIn 0.35s ease-out both;
 }
@@ -94,6 +116,14 @@ a {
 
 .animate-scale-in {
   animation: scaleIn 0.25s ease-out both;
+}
+
+.theater-score-ring {
+  animation: theaterRingPop 0.45s ease-out both;
+}
+
+.judge-mode-stage {
+  animation: judgeStageIn 0.35s ease-out both;
 }
 
 /* Staggered children */

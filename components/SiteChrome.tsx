@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
+import { DemoRescueButton } from "@/components/DemoRescueButton";
 import { StatusBadge } from "@/components/StatusBadge";
 
 const navItems = [
@@ -130,6 +131,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       </header>
 
       <div className="animate-fade-in">{children}</div>
+      <DemoRescueButton />
 
       <footer className="border-t border-ink/8 bg-white px-5 py-8 md:px-8">
         <div className="mx-auto max-w-7xl">

@@ -20,7 +20,7 @@ export default function EmployerPage() {
           </p>
           <h1 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">Write clearer roles. Find proof-first candidates.</h1>
           <p className="mt-5 max-w-2xl text-base leading-7 text-ink/65">
-            Employers can translate rough internship needs into Role DNA, proof-of-work challenges, KPIs, and anonymous verified candidate shortlists.
+            Employers can translate rough internship needs into Role DNA, proof-of-work challenges, KPIs, and anonymous proof-first candidate shortlists.
           </p>
         </div>
         <div className="rounded-xl border border-citrine/30 bg-[#fffaf0] p-5">
@@ -121,7 +121,7 @@ export default function EmployerPage() {
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="flex items-center gap-2 text-sm font-bold uppercase tracking-[0.18em] text-fern">
-              <span>👤</span> Verified Candidate Cards
+              <span>👤</span> Simulated Candidate Cards
             </p>
             <h2 className="mt-3 text-2xl font-bold tracking-tight">Anonymous proof-first shortlist</h2>
           </div>

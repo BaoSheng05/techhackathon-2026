@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DecisionTheater } from "@/components/DecisionTheater";
 import { SectionHeader } from "@/components/SectionHeader";
 
 const problems = [
@@ -146,6 +147,8 @@ export default function Home() {
           ))}
         </div>
       </section>
+
+      <DecisionTheater />
 
       {/* The Problem */}
       <section className="px-5 py-16 md:px-8 md:py-20">

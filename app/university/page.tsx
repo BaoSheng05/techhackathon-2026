@@ -119,13 +119,13 @@ export default function UniversityPage() {
 
         <section className="grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
           <article className="rounded-lg border border-citrine/30 bg-[#fffaf0] p-6 shadow-soft">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-clay">University-Verified Proof Badge</p>
-            <h2 className="mt-4 text-3xl font-semibold tracking-normal">Verified Data Cleaning Proof</h2>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-clay">Mock University Proof Badge</p>
+            <h2 className="mt-4 text-3xl font-semibold tracking-normal">Simulated Data Cleaning Proof</h2>
             <div className="mt-5 grid gap-4">
-              <BadgeFact label="Issued by" value="USM School of Computer Sciences" />
+              <BadgeFact label="Issued by" value="Mock University School of Computing" />
               <BadgeFact label="Evidence" value="Wine Quality Dataset Project" />
               <div className="rounded-lg bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/48">Verified skills</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink/48">Simulated skill evidence</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {["Missing value handling", "Model comparison", "Confusion matrix explanation"].map((skill) => (
                     <span key={skill} className="rounded-lg bg-mist px-3 py-2 text-sm font-semibold text-ink/70">

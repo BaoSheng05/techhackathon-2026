@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "seed:semantic": "node scripts/seed-semantic-search.mjs"
+    "seed:semantic": "node scripts/seed-semantic-search.mjs",
+    "test:stress": "npx tsx scripts/stress-test.ts"
   },
   "dependencies": {
     "next": "^15.3.0",

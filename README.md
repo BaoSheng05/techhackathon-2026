@@ -141,28 +141,68 @@ If available, also show:
 
 - Mock semantic search: `/semantic-search`
 
-## Semantic Search Notes
+## Semantic Search Setup Guide
 
-`/semantic-search` works without external services using mock local similarity. Real embedding search activates only on the server when these environment variables are set:
+`/semantic-search` works out-of-the-box using mock local similarity. To upgrade and enable real embedding search with **OpenAI embeddings** and **Supabase pgvector**, follow these setup steps:
 
-```bash
-OPENAI_API_KEY=...
-SUPABASE_URL=...
-SUPABASE_SERVICE_ROLE_KEY=...
-```
+### 1. Create a Supabase Project
+- Sign in to [Supabase](https://supabase.com) and create a new project.
+- Obtain your **Project URL** and **service_role API key** from the project's **Settings > API** page.
 
-The client never calls OpenAI directly and no API keys should use the `NEXT_PUBLIC_` prefix.
+### 2. Configure the Database Schema
+- Open the **SQL Editor** in your Supabase Dashboard.
+- Copy and run the entire contents of [supabase/semantic-search.sql](file:///d:/Talentbank%20Tech%20Hackathon/techhackathon-2026/supabase/semantic-search.sql). This will:
+  - Enable the `vector` extension.
+  - Create the tables `proofpath_jobs`, `proofpath_candidates`, and `proofpath_knowledge_chunks` with 1536-dimensional vector columns.
+  - Set up `match_jobs`, `match_candidates`, and `match_knowledge_chunks` SQL functions with default similarity thresholds of `0.3`.
 
-To prepare Supabase, run the SQL in:
+### 3. Add Environment Variables
+- Create a `.env.local` file in the root of your project directory.
+- Add the following environment variables:
+  ```env
+  OPENAI_API_KEY=your-openai-api-key-here
+  SUPABASE_URL=https://your-project-id.supabase.co
+  SUPABASE_SERVICE_ROLE_KEY=your-service-role-key-here
+  ```
+  > [!IMPORTANT]
+  > **Security Warning:** Always use the `SUPABASE_SERVICE_ROLE_KEY` exclusively server-side. Never expose it to the browser or prefix it with `NEXT_PUBLIC_`.
 
-```txt
-supabase/semantic-search.sql
-```
+### 4. Seed the Database
+- Run the seeding script to generate OpenAI embeddings and upsert them to Supabase:
+  ```bash
+  npm run seed:semantic
+  ```
 
-Then seed mock embeddings into pgvector tables:
+### 5. Run and Test Locally
+- Start the Next.js dev server:
+  ```bash
+  npm run dev
+  ```
+- Navigate to `http://localhost:3000/semantic-search`.
+- You will see the Mode badge display **"Real embeddings"** instead of "Mock fallback". Enter any query to perform semantic similarity matches.
 
-```bash
-npm run seed:semantic
-```
+---
 
-The seed script uses `text-embedding-3-small` to embed mock job descriptions, anonymous candidate proof summaries, and JD risk knowledge chunks. If the environment variables are missing, the app falls back to mock search and shows a development-only warning.
+## Troubleshooting
+
+### 1. Missing Environment Variables
+- **Symptom:** Mode stays as "Mock fallback" or seed script errors out with "Missing required environment variable(s)".
+- **Fix:** Ensure the `.env.local` file exists in the project root (not inside `src/` or `app/`) and that the variable names match exactly. If running the seed script, make sure there are no syntax errors or trailing comments in `.env.local`.
+
+### 2. Vector Extension Error
+- **Symptom:** Running the SQL script fails with `failed to create extension "vector"`.
+- **Fix:** pgvector requires Supabase or Postgres 15+. If self-hosting, ensure pgvector is installed on your Postgres instance. If using Supabase, extensions are pre-installed but need to be enabled using `create extension if not exists vector;`.
+
+### 3. Dimension Mismatch
+- **Symptom:** Query returns an error about mismatched dimensions (e.g., expected 1536, got 1536 or other numbers).
+- **Fix:** ProofPath is configured to use OpenAI's `text-embedding-3-small` model, which generates 1536 dimensions. Ensure your database vector columns are declared as `vector(1536)` (as in the SQL template) and that your OpenAI API calls are not requesting a different dimension length.
+
+### 4. Seed Script OpenAI Error
+- **Symptom:** Seed script fails with `OpenAI embeddings request failed with status 401/429/500`.
+- **Fix:**
+  - `401 Unauthorized`: Verify that your `OPENAI_API_KEY` is correct, active, and has not expired.
+  - `429 Too Many Requests`: Verify that your OpenAI account has a positive credit balance and has not hit rate limits.
+
+### 5. Supabase Permission Error
+- **Symptom:** Seeding fails with `Supabase upsert into proofpath_... failed with status 401` or database access is denied.
+- **Fix:** Ensure you are using the **service_role** key (`SUPABASE_SERVICE_ROLE_KEY`) and NOT the anonymous key (`SUPABASE_ANON_KEY`), as the service role key is required to bypass Row Level Security (RLS) and write database rows directly.

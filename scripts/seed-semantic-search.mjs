@@ -1,3 +1,42 @@
+import fs from "fs";
+import path from "path";
+
+// Load environment variables from local .env files
+function loadEnv() {
+  const cwd = process.cwd();
+  for (const file of [".env.local", ".env"]) {
+    const filePath = path.join(cwd, file);
+    if (fs.existsSync(filePath)) {
+      try {
+        const content = fs.readFileSync(filePath, "utf8");
+        content.split(/\r?\n/).forEach((line) => {
+          const trimmed = line.trim();
+          if (!trimmed || trimmed.startsWith("#")) return;
+          const eqIdx = trimmed.indexOf("=");
+          if (eqIdx === -1) return;
+          const key = trimmed.substring(0, eqIdx).trim();
+          let value = trimmed.substring(eqIdx + 1).trim();
+          // Strip surrounding quotes if present
+          if (
+            (value.startsWith('"') && value.endsWith('"')) ||
+            (value.startsWith("'") && value.endsWith("'"))
+          ) {
+            value = value.substring(1, value.length - 1);
+          }
+          if (!process.env[key]) {
+            process.env[key] = value;
+          }
+        });
+        break;
+      } catch {
+        // Ignore read errors
+      }
+    }
+  }
+}
+
+loadEnv();
+
 const OPENAI_EMBEDDING_MODEL = "text-embedding-3-small";
 
 const jobs = [

@@ -36,7 +36,11 @@ create table if not exists proofpath_knowledge_chunks (
   embedding vector(1536) not null
 );
 
-create or replace function match_jobs(query_embedding vector(1536), match_count int default 8)
+create or replace function match_jobs(
+  query_embedding vector(1536),
+  match_count int default 8,
+  similarity_threshold double precision default 0.3
+)
 returns table (
   id text,
   title text,
@@ -68,11 +72,16 @@ as $$
     proofpath_jobs.internship_value_label,
     1 - (proofpath_jobs.embedding <=> query_embedding) as semantic_match_score
   from proofpath_jobs
+  where 1 - (proofpath_jobs.embedding <=> query_embedding) >= similarity_threshold
   order by proofpath_jobs.embedding <=> query_embedding
   limit match_count;
 $$;
 
-create or replace function match_candidates(query_embedding vector(1536), match_count int default 6)
+create or replace function match_candidates(
+  query_embedding vector(1536),
+  match_count int default 6,
+  similarity_threshold double precision default 0.3
+)
 returns table (
   id text,
   anonymous_name text,
@@ -98,11 +107,16 @@ as $$
     proofpath_candidates.summary,
     1 - (proofpath_candidates.embedding <=> query_embedding) as semantic_match_score
   from proofpath_candidates
+  where 1 - (proofpath_candidates.embedding <=> query_embedding) >= similarity_threshold
   order by proofpath_candidates.embedding <=> query_embedding
   limit match_count;
 $$;
 
-create or replace function match_knowledge_chunks(query_embedding vector(1536), match_count int default 10)
+create or replace function match_knowledge_chunks(
+  query_embedding vector(1536),
+  match_count int default 10,
+  similarity_threshold double precision default 0.3
+)
 returns table (
   id text,
   title text,
@@ -124,6 +138,7 @@ as $$
     left(proofpath_knowledge_chunks.content, 220) as matched_content_snippet,
     1 - (proofpath_knowledge_chunks.embedding <=> query_embedding) as semantic_match_score
   from proofpath_knowledge_chunks
+  where 1 - (proofpath_knowledge_chunks.embedding <=> query_embedding) >= similarity_threshold
   order by proofpath_knowledge_chunks.embedding <=> query_embedding
   limit match_count;
 $$;

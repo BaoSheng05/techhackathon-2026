@@ -92,34 +92,59 @@ export const mockTrustCompanies: CompanyTrustProfile[] = [
   },
 ];
 
+function safeNum(val: unknown, fallback = 0): number {
+  if (val === null || val === undefined) return fallback;
+  const num = Number(val);
+  return isNaN(num) ? fallback : num;
+}
+
 export function evaluateCompanyTrust(company: CompanyTrustProfile): EvaluatedCompanyTrust {
-  const ghostJobRisk = calculateGhostJobRisk(company);
-  const dimensions = buildDimensions(company, ghostJobRisk);
-  const trustScore = calculateTrustScore(company, ghostJobRisk);
+  const sanitizedCompany: CompanyTrustProfile = {
+    ...company,
+    companyProfileCompleteness: safeNum(company.companyProfileCompleteness),
+    officeLocationProof: safeNum(company.officeLocationProof),
+    websiteContactAvailability: safeNum(company.websiteContactAvailability),
+    averageJdClarity: safeNum(company.averageJdClarity),
+    salaryTransparencyBehavior: safeNum(company.salaryTransparencyBehavior),
+    candidateResponseSignal: safeNum(company.candidateResponseSignal),
+    jobOpenDays: safeNum(company.jobOpenDays),
+    applicationsCount: safeNum(company.applicationsCount),
+    interviewCount: safeNum(company.interviewCount),
+    employerLastUpdateDays: safeNum(company.employerLastUpdateDays),
+  };
+
+  const ghostJobRisk = calculateGhostJobRisk(sanitizedCompany);
+  const dimensions = buildDimensions(sanitizedCompany, ghostJobRisk);
+  const trustScore = calculateTrustScore(sanitizedCompany, ghostJobRisk);
   const trustBadge = getTrustBadge(trustScore);
 
   return {
-    ...company,
+    ...sanitizedCompany,
     trustScore,
     trustBadge,
     ghostJobRisk,
     dimensions,
-    positiveSignals: getPositiveSignals(company, ghostJobRisk),
-    riskSignals: getRiskSignals(company, ghostJobRisk),
+    positiveSignals: getPositiveSignals(sanitizedCompany, ghostJobRisk),
+    riskSignals: getRiskSignals(sanitizedCompany, ghostJobRisk),
   };
 }
 
 export function calculateGhostJobRisk(company: CompanyTrustProfile): GhostJobRisk {
+  const jobOpenDays = safeNum(company.jobOpenDays);
+  const applicationsCount = safeNum(company.applicationsCount);
+  const interviewCount = safeNum(company.interviewCount);
+  const employerLastUpdateDays = safeNum(company.employerLastUpdateDays);
+
   if (
-    company.jobOpenDays >= 60 &&
-    company.applicationsCount > 10 &&
-    company.interviewCount === 0 &&
-    company.employerLastUpdateDays > 30
+    jobOpenDays >= 60 &&
+    applicationsCount > 10 &&
+    interviewCount <= 0 &&
+    employerLastUpdateDays > 30
   ) {
     return "High";
   }
 
-  if (company.jobOpenDays >= 45 && company.interviewCount <= 2) {
+  if (jobOpenDays >= 45 && interviewCount <= 2) {
     return "Medium";
   }
 

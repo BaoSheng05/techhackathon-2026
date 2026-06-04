@@ -19,6 +19,17 @@ const config: Config = {
       boxShadow: {
         soft: "0 18px 60px rgba(23, 33, 28, 0.10)",
       },
+      fontFamily: {
+        sans: ["Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+      },
+      animation: {
+        "fade-in": "fadeIn 0.35s ease-out both",
+        "scale-in": "scaleIn 0.25s ease-out both",
+        "slide-in": "slideIn 0.35s ease-out both",
+        "spin": "spin 1s linear infinite",
+        "ping": "ping 1s cubic-bezier(0, 0, 0.2, 1) infinite",
+        "bounce": "bounce 1s infinite",
+      },
     },
   },
   plugins: [],

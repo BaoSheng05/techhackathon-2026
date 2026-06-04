@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
 :root {
   color: #17211c;
   background: #f8faf7;
@@ -11,16 +13,135 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at top left, rgba(212, 167, 44, 0.12), transparent 28rem),
+    radial-gradient(circle at top left, rgba(212, 167, 44, 0.10), transparent 30rem),
+    radial-gradient(circle at bottom right, rgba(47, 111, 78, 0.07), transparent 30rem),
     linear-gradient(180deg, #f8faf7 0%, #eef5f0 100%);
   color: #17211c;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+/* Smooth focus rings */
+:focus-visible {
+  outline: 2px solid #2f6f4e;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #eef5f0;
+}
+::-webkit-scrollbar-thumb {
+  background: #c5d9cc;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2f6f4e;
+}
+
+/* Animation utilities */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out both;
+}
+
+.animate-slide-in {
+  animation: slideIn 0.35s ease-out both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.25s ease-out both;
+}
+
+/* Staggered children */
+.animate-children > * {
+  animation: fadeIn 0.35s ease-out both;
+}
+.animate-children > *:nth-child(1) { animation-delay: 0ms; }
+.animate-children > *:nth-child(2) { animation-delay: 50ms; }
+.animate-children > *:nth-child(3) { animation-delay: 100ms; }
+.animate-children > *:nth-child(4) { animation-delay: 150ms; }
+.animate-children > *:nth-child(5) { animation-delay: 200ms; }
+.animate-children > *:nth-child(6) { animation-delay: 250ms; }
+
+/* Progress bar animation */
+@keyframes growWidth {
+  from { width: 0%; }
+  to { width: var(--target-width, 100%); }
+}
+
+.progress-animate {
+  animation: growWidth 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: 0.2s;
+}
+
+/* Button ripple */
+button {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Loading skeleton */
+.skeleton {
+  background: linear-gradient(90deg, #eef5f0 25%, #ddeae2 50%, #eef5f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* Card hover lift */
+.card-hover {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 24px 70px rgba(23, 33, 28, 0.14);
+}
+
+/* Mobile menu overlay */
+.nav-backdrop {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
